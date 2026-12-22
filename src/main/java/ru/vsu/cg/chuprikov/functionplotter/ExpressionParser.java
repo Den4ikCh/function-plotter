@@ -30,27 +30,45 @@ public final class ExpressionParser {
     }
 
     private DoubleUnaryOperator term() {
-        DoubleUnaryOperator left = power();
+        DoubleUnaryOperator left = unary();
+
         while (true) {
             spaces();
-            if (take('*')) left = binary(left, power(), (a, b) -> a * b);
-            else if (take('/')) left = binary(left, power(), (a, b) -> a / b);
-            else return left;
+
+            if (take('*')) {
+                left = binary(left, unary(), (a, b) -> a * b);
+            } else if (take('/')) {
+                left = binary(left, unary(), (a, b) -> a / b);
+            } else {
+                return left;
+            }
         }
     }
 
     private DoubleUnaryOperator power() {
-        DoubleUnaryOperator left = unary();
+        DoubleUnaryOperator left = primary();
         spaces();
-        if (!take('^')) return left;
-        return binary(left, power(), Math::pow);
+
+        if (take('^')) {
+            return binary(left, unary(), Math::pow);
+        }
+
+        return left;
     }
 
     private DoubleUnaryOperator unary() {
         spaces();
-        if (take('+')) return unary();
-        if (take('-')) { DoubleUnaryOperator value = unary(); return x -> -value.apply(x); }
-        return primary();
+
+        if (take('+')) {
+            return unary();
+        }
+
+        if (take('-')) {
+            DoubleUnaryOperator value = unary();
+            return x -> -value.apply(x);
+        }
+
+        return power();
     }
 
     private DoubleUnaryOperator primary() {

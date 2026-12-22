@@ -57,7 +57,7 @@ public class FunctionPlotterController {
             double factor =
                     event.getDeltaY() > 0 ? 1.15 : 1 / 1.15;
 
-            scale = Math.max(2, Math.min(5000, scale * factor));
+            scale = Math.max(2, Math.min(100000, scale * factor));
 
             double ratio = scale / oldScale;
 
@@ -202,11 +202,21 @@ public class FunctionPlotterController {
     }
 
     private String formatNumber(double value) {
-        if (Math.abs(value) < 1e-10) {
-            return "0";
+
+        double step = gridStep();
+
+        int precision = Math.max(
+                0, (int) Math.ceil(-Math.log10(step)));
+
+        if (Math.abs(value)
+                < Math.pow(10, -precision) / 2) {
+            value = 0;
         }
 
-        return String.format(Locale.US, "%.4g", value);
+        return String.format(
+                Locale.US,
+                "%." + precision + "f",
+                value);
     }
 
     private void draw() {
@@ -284,65 +294,87 @@ public class FunctionPlotterController {
             return;
         }
 
-        double oldY = Double.NaN;
+        double oldY = centerY
+                - function.apply(-centerX / scale) * scale;
 
-        for (int px = 0; px < w; px++) {
+        for (int px = 1; px < w; px++) {
 
-            double x = (px - centerX) / scale;
-            double py = centerY - function.apply(x) * scale;
+            double py = centerY
+                    - function.apply((px - centerX) / scale) * scale;
 
-            if (Double.isFinite(oldY)
-                    && Double.isFinite(py)
-                    && Math.abs(oldY) < h * 10
-                    && Math.abs(py) < h * 10
-                    && Math.abs(py - oldY) < h) {
-
-                boolean continuous = true;
-
-                for (int i = 1; i < 4; i++) {
-
-                    double t = i / 4.0;
-
-                    double sampleX =
-                            (px - 1 + t - centerX) / scale;
-
-                    double sampleY = centerY
-                            - function.apply(sampleX) * scale;
-
-                    double expectedY =
-                            oldY + (py - oldY) * t;
-
-                    double tolerance = Math.max(
-                            3, Math.abs(py - oldY) * 0.25);
-
-                    if (!Double.isFinite(sampleY)
-                            || Math.abs(sampleY - expectedY)
-                            > tolerance) {
-
-                        continuous = false;
-                        break;
-                    }
-                }
-
-                if (continuous) {
-                    Rasterization.drawLine(
-                            px - 1,
-                            (int) Math.round(oldY),
-                            px,
-                            (int) Math.round(py),
-                            (pixelX, pixelY) -> {
-                                if (pixelX >= 0 && pixelX < w
-                                        && pixelY >= 0 && pixelY < h) {
-
-                                    g.getPixelWriter().setColor(
-                                            pixelX, pixelY, Color.BLUE);
-                                }
-                            }
-                    );
-                }
-            }
+            drawSegment(g, px - 1, oldY, px, py, w, h, 0);
 
             oldY = py;
         }
+    }
+
+    private void drawSegment(
+            GraphicsContext g,
+            double x1, double y1,
+            double x2, double y2,
+            double w, double h,
+            int depth) {
+
+        double midX = (x1 + x2) / 2;
+
+        double midY = centerY
+                - function.apply((midX - centerX) / scale) * scale;
+
+        boolean finite = Double.isFinite(y1)
+                && Double.isFinite(y2)
+                && Double.isFinite(midY);
+
+        if (finite) {
+            if (y1 < 0 && y2 < 0 && midY < 0) {
+                return;
+            }
+
+            if (y1 >= h && y2 >= h && midY >= h) {
+                return;
+            }
+        }
+
+        boolean smooth = finite
+                && Math.abs(midY - (y1 + y2) / 2) < 0.75
+                && Math.abs(y2 - y1) < 40;
+
+        if (!smooth) {
+            if (depth >= 16) {
+                return;
+            }
+
+            drawSegment(g, x1, y1, midX, midY,
+                    w, h, depth + 1);
+
+            drawSegment(g, midX, midY, x2, y2,
+                    w, h, depth + 1);
+
+            return;
+        }
+
+        Rasterization.drawLine(
+                (int) Math.round(x1),
+                (int) Math.round(y1),
+                (int) Math.round(x2),
+                (int) Math.round(y2),
+                (pixelX, pixelY) -> {
+                    if (pixelX >= 0 && pixelX < w
+                            && pixelY >= 0 && pixelY < h) {
+
+                        g.getPixelWriter().setColor(
+                                pixelX, pixelY, Color.BLUE);
+
+                        if (pixelX + 1 < w) {
+                            g.getPixelWriter().setColor(
+                                    pixelX + 1, pixelY, Color.BLUE);
+                        }
+
+                        if (pixelY + 1 < h) {
+                            g.getPixelWriter().setColor(
+                                    pixelX, pixelY + 1, Color.BLUE);
+                        }
+                    }
+                }
+        );
     }
 }

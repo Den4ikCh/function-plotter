@@ -1,16 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<AnchorPane fx:id="anchorPane" xmlns:fx="http://javafx.com/fxml" fx:controller="ru.vsu.cg.chuprikov.functionplotter.FunctionPlotterController">
-    <HBox spacing="6" AnchorPane.topAnchor="5" AnchorPane.leftAnchor="5" AnchorPane.rightAnchor="5">
-        <TextField fx:id="formulaField" text="sin(x)" prefWidth="260" />
-        <Button text="Построить" onAction="#build" />
-        <Button text="Сбросить" onAction="#reset" />
-        <Label fx:id="errorLabel" textFill="RED" />
-    </HBox>
-    <Canvas fx:id="canvas" width="800" height="560" AnchorPane.topAnchor="40" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" />
-</AnchorPane>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/18"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ru.vsu.cg.chuprikov.functionplotter.FunctionPlotterController"
+            prefWidth="1000"
+            prefHeight="650">
+
+    <top>
+        <VBox spacing="8"
+              style="-fx-background-color: #f0f0f0;">
+
+            <padding>
+                <Insets top="10" right="10"
+                        bottom="10" left="10"/>
+            </padding>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+
+                <Label text="f(x) ="/>
+
+                <TextField fx:id="formulaField"
+                           text="sin(x)"
+                           prefWidth="400"
+                           HBox.hgrow="ALWAYS"/>
+
+                <Button text="Построить"
+                        onAction="#build"/>
+
+                <Button text="Сбросить"
+                        onAction="#reset"/>
+
+            </HBox>
+
+            <VBox fx:id="parametersBox" spacing="5"/>
+
+            <Label fx:id="errorLabel"
+                   style="-fx-text-fill: red;"
+                   wrapText="true"/>
+
+        </VBox>
+    </top>
+
+    <center>
+        <AnchorPane fx:id="plotArea">
+            <Canvas fx:id="canvas"
+                    width="${plotArea.width}"
+                    height="${plotArea.height}"/>
+        </AnchorPane>
+    </center>
+
+</BorderPane>

@@ -1,4 +1,4 @@
-package ru.vsu.cg.chuprikov.rasterizationfxapp;
+package ru.vsu.cg.chuprikov.functionplotter;
 
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;

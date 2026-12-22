@@ -1,4 +1,4 @@
-package ru.vsu.cg.chuprikov.rasterization;
+package ru.vsu.cg.chuprikov.functionplotter.rasterization;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelWriter;

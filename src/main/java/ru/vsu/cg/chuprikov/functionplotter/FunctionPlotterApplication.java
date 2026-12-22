@@ -1,4 +1,4 @@
-package ru.vsu.cg.chuprikov.rasterizationfxapp;
+package ru.vsu.cg.chuprikov.functionplotter;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

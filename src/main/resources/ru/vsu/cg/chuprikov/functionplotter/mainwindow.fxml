@@ -5,7 +5,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
-<AnchorPane fx:id="anchorPane" xmlns:fx="http://javafx.com/fxml" fx:controller="ru.vsu.cg.chuprikov.rasterizationfxapp.FunctionPlotterController">
+<AnchorPane fx:id="anchorPane" xmlns:fx="http://javafx.com/fxml" fx:controller="ru.vsu.cg.chuprikov.functionplotter.FunctionPlotterController">
     <HBox spacing="6" AnchorPane.topAnchor="5" AnchorPane.leftAnchor="5" AnchorPane.rightAnchor="5">
         <TextField fx:id="formulaField" text="sin(x)" prefWidth="260" />
         <Button text="Построить" onAction="#build" />

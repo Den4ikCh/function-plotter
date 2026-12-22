@@ -57,7 +57,13 @@ public class FunctionPlotterController {
             double factor =
                     event.getDeltaY() > 0 ? 1.15 : 1 / 1.15;
 
-            scale = Math.max(2, Math.min(100000, scale * factor));
+            double newScale = scale * factor;
+
+            if (!Double.isFinite(newScale) || newScale <= 0) {
+                return;
+            }
+
+            scale = newScale;
 
             double ratio = scale / oldScale;
 
